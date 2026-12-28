@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f3">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'">
+  <title>智慧車道辨識（iPhone 離線版）</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="車道辨識離線">
+  <link rel="stylesheet" href="./app.css">
+  <script defer src="./offline.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="masthead">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <div><h1>車道線辨識（iPhone 離線版）</h1><p>選擇道路照片或使用手機鏡頭，直接在手機上辨識。</p></div>
+    </header>
+
+    <section class="card offline-card" aria-label="離線資源">
+      <div class="offline-header"><h2>離線使用</h2><button class="button primary" type="button" id="cache-button" disabled>檢查中…</button></div>
+      <p id="cache-info" role="status" aria-live="polite">正在檢查離線資源…</p>
+      <progress id="cache-progress" max="1" value="0" hidden></progress>
+    </section>
+
+    <section class="card mode-card" aria-label="辨識類型">
+      <h2>辨識類型</h2>
+      <div class="mode-buttons" role="group" aria-label="選擇辨識類型">
+        <button type="button" data-source="photo" aria-pressed="true">圖片辨識</button>
+        <button type="button" data-source="camera" aria-pressed="false">手機鏡頭即時辨識</button>
+      </div>
+    </section>
+    <section class="card controls" id="photo-controls" aria-label="影像上傳與偵測">
+      <input type="file" id="file" accept="image/*" hidden>
+      <button class="button secondary" id="pick" type="button">選擇照片</button>
+      <span class="filename" id="filename">尚未選擇照片</span>
+      <button class="button primary" id="detect" type="button" disabled>開始偵測</button>
+      <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section class="card viewer" id="photo-viewer" aria-labelledby="viewer-title">
+      <div class="viewer-header">
+        <h2 id="viewer-title">影像比對</h2>
+        <div class="views" id="views" role="group" aria-label="影像顯示方式" hidden>
+          <button type="button" data-mode="original" aria-pressed="false">原圖</button>
+          <button type="button" data-mode="compare" aria-pressed="true">比對</button>
+          <button type="button" data-mode="result" aria-pressed="false">結果</button>
+        </div>
+      </div>
+      <div class="stage" id="stage" data-mode="empty">
+        <div class="empty" id="empty">
+          <span class="empty-icon" aria-hidden="true"><span></span></span>
+          <p>選擇一張道路照片開始</p>
+        </div>
+        <div class="images" id="images" hidden>
+          <img id="original" alt="選擇的道路原圖">
+          <img id="result" alt="已標示車道線的道路影像" hidden>
+          <div class="divider" aria-hidden="true"><span>‹ ›</span></div>
+          <span class="image-label left-label" aria-hidden="true">原圖</span>
+          <span class="image-label right-label" aria-hidden="true">偵測結果</span>
+          <input id="split" class="split" type="range" min="0" max="100" value="50"
+                 aria-label="調整原圖與偵測結果的分界" hidden>
+        </div>
+      </div>
+      <footer class="viewer-footer" id="legend" hidden>
+        <span><i class="swatch green"></i>車道分隔線</span>
+        <span><i class="swatch green"></i>道路邊線</span>
+        <a id="download" class="download" download="車道線辨識.png">下載結果</a>
+      </footer>
+    </section>
+    <section class="card viewer" id="camera-panel" hidden>
+      <h2>手機鏡頭即時辨識</h2>
+      <div class="camera-actions"><button class="button primary" id="camera-start">開啟後置鏡頭</button>
+      <button class="button secondary" id="camera-stop" disabled>停止辨識</button>
+      <button class="button primary" id="camera-capture" disabled>拍照並分析</button></div>
+      <p id="camera-status" role="status">請允許相機權限。</p>
+      <div class="camera-grid"><div><h3>即時原始畫面</h3><video id="camera-video" autoplay muted playsinline></video></div><div><h3>最新辨識結果</h3><img id="camera-result" alt="等待辨識結果" hidden></div></div>
+      <p>綠色：車道分隔線與道路邊線。結果可能有延遲，請勿在駕駛時操作。</p>
+    </section>
+  </main>
+</body>
+</html>
