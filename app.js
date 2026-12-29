@@ -154,6 +154,44 @@ views.addEventListener("click", event => {
   if (button) setMode(button.dataset.mode);
 });
 
+function updateSplitFromPointer(event) {
+  const rect = images.getBoundingClientRect();
+  if (!rect.width) return;
+
+  const position = Math.max(0, Math.min(100,
+    ((event.clientX - rect.left) / rect.width) * 100
+  ));
+  const value = String(Math.round(position * 10) / 10);
+
+  split.value = value;
+  images.style.setProperty("--split", value + "%");
+}
+
+// iPhone / iPad touch and mouse support: drag anywhere on the comparison image.
+let draggingSplit = false;
+
+images.addEventListener("pointerdown", event => {
+  if (stage.dataset.mode !== "compare" || result.hidden) return;
+  draggingSplit = true;
+  images.setPointerCapture(event.pointerId);
+  updateSplitFromPointer(event);
+  event.preventDefault();
+});
+
+images.addEventListener("pointermove", event => {
+  if (!draggingSplit) return;
+  updateSplitFromPointer(event);
+  event.preventDefault();
+});
+
+function stopSplitDragging() {
+  draggingSplit = false;
+}
+
+images.addEventListener("pointerup", stopSplitDragging);
+images.addEventListener("pointercancel", stopSplitDragging);
+images.addEventListener("lostpointercapture", stopSplitDragging);
+
 split.addEventListener("input", () => {
   images.style.setProperty("--split", split.value + "%");
 });
